@@ -121,7 +121,7 @@ plt.xlabel("month")
 plt.ylabel("reported deaths")
 plt.tight_layout()
 plt.show()`},
-  {t:"Deaths and injuries over time",d:"Cumulative totals at the last date in each month when both measures are reported. This compares their overall scale and trajectory.",src:GAZA_SOURCE,x:"Month",y:"Cumulative deaths",y2:"Cumulative injuries",unit:"",type:"line",labels:snapshotMonths.map(monthLabel),labelStep:6,values:snapshotMonths.map(month=>snapshotsByMonth.get(month).deaths),v2:snapshotMonths.map(month=>snapshotsByMonth.get(month).injuries),stats:false,
+  {t:"Deaths and injuries over time",d:"Cumulative totals at the last date in each month when both injuries and deaths are reported. This compares their overall scale and trajectory.",src:GAZA_SOURCE,x:"Month",y:"Cumulative deaths",y2:"Cumulative injuries",unit:"",type:"line",labels:snapshotMonths.map(monthLabel),labelStep:6,values:snapshotMonths.map(month=>snapshotsByMonth.get(month).deaths),v2:snapshotMonths.map(month=>snapshotsByMonth.get(month).injuries),stats:false,
    code:`import pandas as pd
 import matplotlib.pyplot as plt
 
