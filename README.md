@@ -11,4 +11,4 @@ The Sudan section is nested into three datasets—Food Insecurity, Armed Demonst
 Civilian Targeting—and reads their CSVs from the included `archive (10).zip`.
 The [Kaggle dataset page](https://www.kaggle.com/datasets/waddahali/sudan-conflict-2023-2026?resource=download) is linked as the source reference. The archive's separate political-violence file is omitted from the interface because its scope overlaps with civilian targeting. Food insecurity charts use the national IPC totals or the top-level area rows, not a sum of national estimates. The Python and R snippets shown with charts are examples of the dataset analysis code, not code executed by the page.
 
-Each category has a loading message while its data is first fetched and processed. The Sudan ZIP archive is fetched once per page session and reused by its datasets.
+Each category has a loading message while its data is first fetched and processed. The Sudan ZIP archive is fetched once per page session and reused by its datasets. The ICE data is based on a ZIP archive that has been indexed and converted using a script under the /scripts folder. Therefore, its values are in the ice-summary.json file.

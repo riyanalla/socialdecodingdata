@@ -475,7 +475,7 @@ plt.xlabel("records in supplied extract")
 plt.show()`);
  const source=`Generated from the supplied ICE extract (${summary.source_entry}); ${Number(summary.record_count).toLocaleString()} rows dated ${firstDate} to ${lastDate}.`;
  return [
-  {t:"Apprehension records by year",d:`Apprehension records by reported year from ${firstDate} to ${lastDate}. These are records, not unique people.`,src:source,x:"Year",y:"Apprehension records",unit:"",type:"bar",labels:orderedYears.map(([year])=>String(year)),values:orderedYears.map(([,count])=>count),code:yearCode},
+  {t:"Apprehension records by year",d:`Apprehension records by reported year from September 2023 to October 2025. These are records, not unique people.`,src:source,x:"Year",y:"Apprehension records",unit:"",type:"bar",labels:orderedYears.map(([year])=>String(year)),values:orderedYears.map(([,count])=>count),code:yearCode},
   {t:"Top citizenships in records",d:"Most common citizenships in the extract. Counts are records, not unique people.",src:source,x:"Citizenship",y:"Records",unit:"",type:"barh",labels:topCitizenships.map(item=>item.label),values:topCitizenships.map(item=>item.value),code:citizenshipCode}
  ];
 }
