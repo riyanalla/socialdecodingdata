@@ -6,8 +6,6 @@ const DATA_URLS={
 };
 const POVERTY_COLUMN="Share of population in poverty ($30 a day)";
 const GUN_SOURCE="Stanford MSA mass-shooting dataset, 1966–2016 base CSV. These records do not represent all gun violence.";
-const ICE_ENTRY="arrests/csv/arrests-latest.csv";
-const ICE_SOURCE="User-provided archive (archive (9).zip), arrests/csv/arrests-latest.csv";
 const SUDAN_FOOD_FILE="ipc_acute_food_insecurity.csv";
 const SUDAN_DEMONSTRATIONS_FILE="sudan_demonstrations.csv";
 const SUDAN_CIVILIAN_FILE="sudan_civilian_targeting.csv";
@@ -431,59 +429,53 @@ ggplot(counts, aes(x = group, y = n)) +
 }
 
 async function loadIce(){
- const url=new URL("./archive%20(9).zip",window.location.href).href;
- const records=await fetchZipEntry(url,ICE_ENTRY);
- requireColumns(records,["apprehension_date","citizenship_country"]);
- const years=new Map();
- const citizenships=new Map();
- let firstTimestamp=Infinity,lastTimestamp=-Infinity;
- records.forEach(record=>{
-  const date=new Date(record.apprehension_date);
-  if(!Number.isNaN(date.getTime())){
-   const timestamp=date.getTime(),year=date.getUTCFullYear();
-   firstTimestamp=Math.min(firstTimestamp,timestamp);
-   lastTimestamp=Math.max(lastTimestamp,timestamp);
-   years.set(year,(years.get(year)||0)+1);
-  }
-  const country=record.citizenship_country.trim();
-  if(country)citizenships.set(country,(citizenships.get(country)||0)+1);
- });
- if(!Number.isFinite(firstTimestamp))throw new Error("The ICE archive has no valid apprehension dates.");
- const orderedYears=[...years].sort((a,b)=>a[0]-b[0]);
- const topCitizenships=[...citizenships].map(([label,value])=>({label,value}))
-  .sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label)).slice(0,10);
- if(!topCitizenships.length)throw new Error("The ICE archive has no citizenship values.");
- const firstDate=new Date(firstTimestamp).toISOString().slice(0,10);
- const lastDate=new Date(lastTimestamp).toISOString().slice(0,10);
+ const response=await fetchResponse("./ice-summary.json");
+ const summary=await response.json();
+ if(!Array.isArray(summary.yearly)||!Array.isArray(summary.top_citizenships))throw new Error("The ICE summary is missing chart data. Generate it with py scripts/build_ice_summary.py.");
+ if(!summary.first_date||!summary.last_date||!Number.isFinite(Number(summary.record_count)))throw new Error("The ICE summary is missing its date or record-count metadata.");
+ const orderedYears=summary.yearly.map(item=>[Number(item.year),numberOf(item.count)])
+  .filter(([year,count])=>Number.isInteger(year)&&count!==null)
+  .sort((a,b)=>a[0]-b[0]);
+ const topCitizenships=summary.top_citizenships
+  .map(item=>({label:String(item.country||"").trim(),value:numberOf(item.count)}))
+  .filter(item=>item.label&&item.value!==null)
+  .sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label));
+ if(!orderedYears.length)throw new Error("The ICE summary has no valid yearly counts.");
+ if(!topCitizenships.length)throw new Error("The ICE summary has no citizenship values.");
+ const firstDate=String(summary.first_date);
+ const lastDate=String(summary.last_date);
  const yearCode=pythonCode(`
-import zipfile
+import json
 import pandas as pd
 import matplotlib.pyplot as plt
 
-with zipfile.ZipFile("archive (9).zip") as archive:
-    with archive.open("${ICE_ENTRY}") as csv_file:
-        df = pd.read_csv(csv_file, parse_dates=["apprehension_date"])
-records = df.groupby(df["apprehension_date"].dt.year).size()
+with open("ice-summary.json", encoding="utf-8") as file:
+    summary = json.load(file)
+records = pd.Series(
+    {row["year"]: row["count"] for row in summary["yearly"]},
+    name="apprehension records",
+).sort_index()
 print(records)
 records.plot(kind="bar", color="#bd718c")
 plt.ylabel("records in supplied extract")
 plt.show()`);
  const citizenshipCode=pythonCode(`
-import zipfile
+import json
 import pandas as pd
 import matplotlib.pyplot as plt
 
-with zipfile.ZipFile("archive (9).zip") as archive:
-    with archive.open("${ICE_ENTRY}") as csv_file:
-        df = pd.read_csv(csv_file)
-counts = df["citizenship_country"].value_counts().head(10)
+with open("ice-summary.json", encoding="utf-8") as file:
+    summary = json.load(file)
+counts = pd.Series({
+    row["country"]: row["count"] for row in summary["top_citizenships"]
+})
 print(counts)
 counts.sort_values().plot(kind="barh", color="#bd718c")
 plt.xlabel("records in supplied extract")
 plt.show()`);
- const source=`${ICE_SOURCE}; ${records.length.toLocaleString()} rows dated ${firstDate} to ${lastDate}.`;
+ const source=`Generated from the supplied ICE extract (${summary.source_entry}); ${Number(summary.record_count).toLocaleString()} rows dated ${firstDate} to ${lastDate}.`;
  return [
-  {t:"Apprehension records by year",d:`Apprehension records by reported year from September 2023 to October 2025. These are records, not unique people.`,src:source,x:"Year",y:"Apprehension records",unit:"",type:"bar",labels:orderedYears.map(([year])=>String(year)),values:orderedYears.map(([,count])=>count),code:yearCode},
+  {t:"Apprehension records by year",d:`Apprehension records by reported year from ${firstDate} to ${lastDate}. These are records, not unique people.`,src:source,x:"Year",y:"Apprehension records",unit:"",type:"bar",labels:orderedYears.map(([year])=>String(year)),values:orderedYears.map(([,count])=>count),code:yearCode},
   {t:"Top citizenships in records",d:"Most common citizenships in the extract. Counts are records, not unique people.",src:source,x:"Citizenship",y:"Records",unit:"",type:"barh",labels:topCitizenships.map(item=>item.label),values:topCitizenships.map(item=>item.value),code:citizenshipCode}
  ];
 }

@@ -1,0 +1,62 @@
+{
+  "source_entry": "arrests/csv/arrests-latest.csv",
+  "record_count": 377067,
+  "first_date": "2023-09-01",
+  "last_date": "2025-10-16",
+  "yearly": [
+    {
+      "year": 2023,
+      "count": 39864
+    },
+    {
+      "year": 2024,
+      "count": 111446
+    },
+    {
+      "year": 2025,
+      "count": 225757
+    }
+  ],
+  "top_citizenships": [
+    {
+      "country": "MEXICO",
+      "count": 145287
+    },
+    {
+      "country": "GUATEMALA",
+      "count": 48324
+    },
+    {
+      "country": "HONDURAS",
+      "count": 41125
+    },
+    {
+      "country": "VENEZUELA",
+      "count": 21959
+    },
+    {
+      "country": "NICARAGUA",
+      "count": 18124
+    },
+    {
+      "country": "EL SALVADOR",
+      "count": 17231
+    },
+    {
+      "country": "COLOMBIA",
+      "count": 13260
+    },
+    {
+      "country": "ECUADOR",
+      "count": 12300
+    },
+    {
+      "country": "CUBA",
+      "count": 8976
+    },
+    {
+      "country": "DOMINICAN REPUBLIC",
+      "count": 6359
+    }
+  ]
+}
